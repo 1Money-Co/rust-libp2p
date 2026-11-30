@@ -1,3 +1,7 @@
+## 0.47.1
+
+- Use ring for the WebAssembly Noise cipher and hash. This removes the extra Curve25519 dependency and preserves peer interoperability.
+
 ## 0.47.0
 
 - Raise MSRV to 1.88.0.
