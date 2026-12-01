@@ -161,10 +161,6 @@ impl AsRef<[u8]> for PublicKey {
     }
 }
 
-/// Custom `snow::CryptoResolver` which delegates to either the
-/// `RingResolver` on native or the `DefaultResolver` on wasm
-/// for hash functions and symmetric ciphers, while using x25519-dalek
-/// for Curve25519 DH.
 struct Resolver;
 
 impl snow::resolvers::CryptoResolver for Resolver {
@@ -184,28 +180,14 @@ impl snow::resolvers::CryptoResolver for Resolver {
         &self,
         choice: &snow::params::HashChoice,
     ) -> Option<Box<dyn snow::types::Hash>> {
-        #[cfg(target_arch = "wasm32")]
-        {
-            snow::resolvers::DefaultResolver.resolve_hash(choice)
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            snow::resolvers::RingResolver.resolve_hash(choice)
-        }
+        snow::resolvers::RingResolver.resolve_hash(choice)
     }
 
     fn resolve_cipher(
         &self,
         choice: &snow::params::CipherChoice,
     ) -> Option<Box<dyn snow::types::Cipher>> {
-        #[cfg(target_arch = "wasm32")]
-        {
-            snow::resolvers::DefaultResolver.resolve_cipher(choice)
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            snow::resolvers::RingResolver.resolve_cipher(choice)
-        }
+        snow::resolvers::RingResolver.resolve_cipher(choice)
     }
 }
 
